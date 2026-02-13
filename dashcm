@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Helix Change Hub - Product Design Blueprint</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc; /* slate-50 */
+            color: #1e293b; /* slate-800 */
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 100%;
+            height: 300px;
+            max-height: 400px;
+            margin: 0 auto;
+        }
+
+        /* Custom Scrollbar for nicer feel */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8; 
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        .step-active {
+            background-color: #0d9488; /* teal-600 */
+            color: white;
+            border-color: #0d9488;
+        }
+        .step-inactive {
+            background-color: white;
+            color: #64748b; /* slate-500 */
+            border-color: #cbd5e1; /* slate-300 */
+        }
+
+        .nav-link.active {
+            color: #0d9488;
+            border-bottom: 2px solid #0d9488;
+        }
+
+        /* Matrix/Heatmap Grid Cells */
+        .matrix-cell {
+            transition: all 0.2s;
+        }
+        .matrix-cell:hover {
+            transform: scale(1.05);
+            z-index: 10;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        /* Architecture Layer Hover */
+        .arch-layer {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .arch-layer:hover {
+            transform: translateX(10px);
+            border-left-width: 8px;
+            border-color: #0d9488;
+        }
+    </style>
+    <!-- Chosen Palette: Corporate Innovation (Slate & Teal). Represents stability (Slate) and fresh digital transformation (Teal). -->
+    <!-- Application Structure Plan: 
+         1. Hero/Vision: Sets the stage with the high-level goal and value prop.
+         2. Interactive Architecture: Visualizes the technical foundation clearly.
+         3. Feature Modules & Simulation: The core. Instead of listing text, we simulate the "Stakeholder Grid" and "Heatmap" to prove the value.
+         4. User Journey (Budi's Story): A step-by-step narrative walkthrough to humanize the features.
+         5. Executive Dashboard: Demonstrates the analytical output (KPIs).
+         6. Roadmap & Tech: Closing with the implementation plan.
+         Why: This structure moves from abstract (Vision) to concrete (Features/Journey) to results (Dashboard), mirroring a sales/product pitch flow.
+    -->
+    <!-- Visualization & Content Choices:
+         - Vision: Text & Cards for Value Props.
+         - Stakeholder Grid: Chart.js Scatter Plot. Best way to visualize Power vs Interest dynamically.
+         - Architecture: Interactive HTML stack. Clearer than a static image, allows drill-down.
+         - Readiness Heatmap: HTML Grid with dynamic coloring. Directly replicates the "Heatmap" feature described.
+         - KPIs: Chart.js Doughnut and Bar charts. Visualizing the "Change Health Index".
+         - User Journey: Stepper UI. Connects discrete features into a workflow.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-teal-100 selection:text-teal-900">
+
+    <!-- Navigation -->
+    <nav class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 flex items-center">
+                        <span class="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-slate-700 to-teal-600">Helix Change Hub</span>
+                    </div>
+                </div>
+                <div class="hidden sm:flex sm:space-x-8 items-center" id="nav-menu">
+                    <button data-target="section-vision" class="nav-link px-3 py-2 text-sm font-medium text-slate-500 hover:text-slate-900 transition-colors active">Visi & Value</button>
+                    <button data-target="section-architecture" class="nav-link px-3 py-2 text-sm font-medium text-slate-500 hover:text-slate-900 transition-colors">Arsitektur</button>
+                    <button data-target="section-modules" class="nav-link px-3 py-2 text-sm font-medium text-slate-500 hover:text-slate-900 transition-colors">Modul & Fitur</button>
+                    <button data-target="section-journey" class="nav-link px-3 py-2 text-sm font-medium text-slate-500 hover:text-slate-900 transition-colors">User Journey</button>
+                    <button data-target="section-dashboard" class="nav-link px-3 py-2 text-sm font-medium text-slate-500 hover:text-slate-900 transition-colors">Dashboard KPI</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
+
+        <!-- SECTION 1: VISION -->
+        <section id="section-vision" class="py-16 md:py-24 animate-section">
+            <div class="text-center max-w-4xl mx-auto mb-16">
+                <h1 class="text-4xl md:text-6xl font-extrabold text-slate-900 tracking-tight mb-6">
+                    Sistem Saraf Pusat <br>
+                    <span class="text-teal-600">Transformasi Organisasi</span>
+                </h1>
+                <p class="text-xl text-slate-600 leading-relaxed mb-8">
+                    "Mengubah ketidakpastian menjadi hasil terukur melalui pendekatan human-centric, data-driven, dan terintegrasi."
+                </p>
+                <div class="flex justify-center gap-4">
+                    <button onclick="scrollToSection('section-modules')" class="px-6 py-3 bg-teal-600 text-white font-semibold rounded-lg shadow-lg hover:bg-teal-700 transition transform hover:-translate-y-1">Jelajahi Solusi</button>
+                    <button onclick="scrollToSection('section-architecture')" class="px-6 py-3 bg-white text-slate-700 font-semibold rounded-lg border border-slate-300 shadow-sm hover:bg-slate-50 transition">Lihat Arsitektur</button>
+                </div>
+            </div>
+
+            <!-- Value Props Cards -->
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- Card 1 -->
+                <div class="bg-white p-8 rounded-2xl shadow-sm border border-slate-100 hover:shadow-md transition-shadow">
+                    <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center text-2xl mb-4">⚓</div>
+                    <h3 class="text-xl font-bold text-slate-900 mb-2">Single Source of Truth</h3>
+                    <p class="text-slate-600">Menghilangkan silo data antara PMO dan Change Management Office. Semua data transformasi dalam satu platform terintegrasi.</p>
+                </div>
+                <!-- Card 2 -->
+                <div class="bg-white p-8 rounded-2xl shadow-sm border border-slate-100 hover:shadow-md transition-shadow">
+                    <div class="w-12 h-12 bg-purple-100 text-purple-600 rounded-lg flex items-center justify-center text-2xl mb-4">🔮</div>
+                    <h3 class="text-xl font-bold text-slate-900 mb-2">Predictive Insight</h3>
+                    <p class="text-slate-600">Mengubah data kualitatif menjadi metrik kuantitatif. Memprediksi risiko kegagalan sebelum terjadi menggunakan analitik canggih.</p>
+                </div>
+                <!-- Card 3 -->
+                <div class="bg-white p-8 rounded-2xl shadow-sm border border-slate-100 hover:shadow-md transition-shadow">
+                    <div class="w-12 h-12 bg-teal-100 text-teal-600 rounded-lg flex items-center justify-center text-2xl mb-4">📐</div>
+                    <h3 class="text-xl font-bold text-slate-900 mb-2">Standardized Framework</h3>
+                    <p class="text-slate-600">Menerapkan disiplin ADKAR/Prosci secara sistematis. Memastikan setiap langkah perubahan terukur dan konsisten.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: ARCHITECTURE -->
+        <section id="section-architecture" class="py-16 border-t border-slate-200 hidden-section">
+            <div class="mb-10">
+                <h2 class="text-3xl font-bold text-slate-900 mb-4">Arsitektur Sistem Tingkat Tinggi</h2>
+                <p class="text-slate-600 max-w-3xl">
+                    Helix dibangun dengan pendekatan <strong>Modular Monolith</strong> yang skalabel. Struktur ini menjamin stabilitas untuk Enterprise BUMN sekaligus fleksibilitas untuk evolusi ke Microservices. Klik pada layer untuk melihat detail teknis.
+                </p>
+            </div>
+
+            <div class="grid lg:grid-cols-2 gap-12 items-start">
+                <!-- Interactive Diagram -->
+                <div class="space-y-4">
+                    <div class="arch-layer bg-indigo-50 border-l-4 border-indigo-500 p-6 rounded-r-lg shadow-sm" onclick="showArchDetail('presentation')">
+                        <h3 class="font-bold text-indigo-900 text-lg">1. Presentation Layer (Frontend)</h3>
+                        <p class="text-sm text-indigo-700">Web Dashboard & Mobile App</p>
+                    </div>
+                    <div class="arch-layer bg-blue-50 border-l-4 border-blue-500 p-6 rounded-r-lg shadow-sm" onclick="showArchDetail('gateway')">
+                        <h3 class="font-bold text-blue-900 text-lg">2. API Gateway</h3>
+                        <p class="text-sm text-blue-700">Auth, Routing, Rate Limiting</p>
+                    </div>
+                    <div class="arch-layer bg-teal-50 border-l-4 border-teal-500 p-6 rounded-r-lg shadow-sm" onclick="showArchDetail('app')">
+                        <h3 class="font-bold text-teal-900 text-lg">3. Application Layer (Backend Logic)</h3>
+                        <p class="text-sm text-teal-700">Core Engine, Analytics, Notifications</p>
+                    </div>
+                    <div class="arch-layer bg-slate-50 border-l-4 border-slate-500 p-6 rounded-r-lg shadow-sm" onclick="showArchDetail('data')">
+                        <h3 class="font-bold text-slate-900 text-lg">4. Data Layer</h3>
+                        <p class="text-sm text-slate-700">Transactional & Analytical DB</p>
+                    </div>
+                    <div class="arch-layer bg-orange-50 border-l-4 border-orange-500 p-6 rounded-r-lg shadow-sm" onclick="showArchDetail('integration')">
+                        <h3 class="font-bold text-orange-900 text-lg">5. Integration Layer (ESB)</h3>
+                        <p class="text-sm text-orange-700">HRIS, LMS, Project Tools Connectors</p>
+                    </div>
+                </div>
+
+                <!-- Detail Panel -->
+                <div class="glass-panel p-8 rounded-2xl h-full min-h-[400px]">
+                    <h3 id="arch-title" class="text-2xl font-bold text-slate-800 mb-4">Pilih layer di kiri</h3>
+                    <div id="arch-content" class="text-slate-600 space-y-4">
+                        <p>Klik salah satu komponen arsitektur di sebelah kiri untuk melihat detail teknologi dan fungsinya.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: MODULES & FEATURES -->
+        <section id="section-modules" class="py-16 border-t border-slate-200 hidden-section">
+            <div class="mb-10">
+                <h2 class="text-3xl font-bold text-slate-900 mb-4">Modul & Fitur Utama</h2>
+                <p class="text-slate-600 max-w-3xl">
+                    Helix menyediakan rangkaian modul lengkap untuk mengelola seluruh siklus hidup perubahan. Di bawah ini adalah simulasi interaktif dari fitur-fitur kunci seperti <strong>Stakeholder Power/Interest Grid</strong>.
+                </p>
+            </div>
+
+            <!-- Tabs -->
+            <div class="flex flex-wrap gap-2 mb-8 border-b border-slate-200 pb-2">
+                <button onclick="switchModule('stakeholder')" class="module-tab px-4 py-2 rounded-lg bg-teal-100 text-teal-800 font-medium">Stakeholder Mgmt</button>
+                <button onclick="switchModule('strategy')" class="module-tab px-4 py-2 rounded-lg hover:bg-slate-100 text-slate-600">Strategy & Roadmap</button>
+                <button onclick="switchModule('readiness')" class="module-tab px-4 py-2 rounded-lg hover:bg-slate-100 text-slate-600">Readiness & Adoption</button>
+                <button onclick="switchModule('resistance')" class="module-tab px-4 py-2 rounded-lg hover:bg-slate-100 text-slate-600">Resistance Mgmt</button>
+            </div>
+
+            <!-- Module Content Area -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 md:p-8">
+                
+                <!-- STAKEHOLDER MODULE (Interactive Chart) -->
+                <div id="mod-stakeholder" class="module-content block">
+                    <div class="grid md:grid-cols-3 gap-8">
+                        <div class="md:col-span-1">
+                            <h3 class="text-xl font-bold text-slate-800 mb-3">Dynamic Power/Interest Grid</h3>
+                            <p class="text-sm text-slate-600 mb-4">
+                                Visualisasi otomatis posisi stakeholder. Helix memetakan profil berdasarkan input kuesioner dan data interaksi.
+                            </p>
+                            <ul class="space-y-2 text-sm text-slate-600 mb-6">
+                                <li class="flex items-center"><span class="w-2 h-2 bg-red-500 rounded-full mr-2"></span> Resisten/Penghambat</li>
+                                <li class="flex items-center"><span class="w-2 h-2 bg-yellow-400 rounded-full mr-2"></span> Netral</li>
+                                <li class="flex items-center"><span class="w-2 h-2 bg-green-500 rounded-full mr-2"></span> Suporter/Champion</li>
+                            </ul>
+                            <div class="bg-slate-50 p-4 rounded-lg border border-slate-100">
+                                <h4 class="font-semibold text-xs text-slate-500 uppercase mb-2">Aksi Cepat</h4>
+                                <button class="w-full text-left px-3 py-2 bg-white border border-slate-200 rounded hover:bg-teal-50 text-sm mb-2 transition" onclick="alert('Engagement Plan: Schedule 1-on-1 Lunch with GM Logistik.')">📅 Buat Engagement Plan</button>
+                                <button class="w-full text-left px-3 py-2 bg-white border border-slate-200 rounded hover:bg-teal-50 text-sm transition" onclick="alert('Persona: Updated GM Logistik profile to High Power.')">👤 Update Persona</button>
+                            </div>
+                        </div>
+                        <div class="md:col-span-2">
+                            <div class="chart-container relative">
+                                <canvas id="stakeholderChart"></canvas>
+                            </div>
+                            <p class="text-center text-xs text-slate-400 mt-2">Klik titik pada grafik untuk melihat detail Stakeholder.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- STRATEGY MODULE -->
+                <div id="mod-strategy" class="module-content hidden">
+                    <div class="grid md:grid-cols-2 gap-8">
+                        <div>
+                            <h3 class="text-xl font-bold text-slate-800 mb-3">Impact Assessment Matrix</h3>
+                            <p class="text-sm text-slate-600 mb-4">
+                                Identifikasi dampak perubahan terhadap Manusia, Proses, dan Teknologi di setiap unit kerja. Data ini menjadi dasar strategi intervensi.
+                            </p>
+                            <!-- Interactive Impact Table -->
+                            <div class="overflow-hidden rounded-lg border border-slate-200">
+                                <table class="min-w-full text-sm">
+                                    <thead class="bg-slate-100 text-slate-700">
+                                        <tr>
+                                            <th class="px-4 py-2 text-left">Unit Kerja</th>
+                                            <th class="px-4 py-2 text-center">People</th>
+                                            <th class="px-4 py-2 text-center">Process</th>
+                                            <th class="px-4 py-2 text-center">Tech</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-slate-100">
+                                        <tr>
+                                            <td class="px-4 py-3 font-medium">Finance Dept</td>
+                                            <td class="px-4 py-3 text-center"><span class="px-2 py-1 bg-green-100 text-green-800 rounded text-xs">Low</span></td>
+                                            <td class="px-4 py-3 text-center"><span class="px-2 py-1 bg-yellow-100 text-yellow-800 rounded text-xs">Med</span></td>
+                                            <td class="px-4 py-3 text-center"><span class="px-2 py-1 bg-red-100 text-red-800 rounded text-xs">High</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td class="px-4 py-3 font-medium">Logistik & Gudang</td>
+                                            <td class="px-4 py-3 text-center"><span class="px-2 py-1 bg-red-100 text-red-800 rounded text-xs">High</span></td>
+                                            <td class="px-4 py-3 text-center"><span class="px-2 py-1 bg-red-100 text-red-800 rounded text-xs">High</span></td>
+                                            <td class="px-4 py-3 text-center"><span class="px-2 py-1 bg-yellow-100 text-yellow-800 rounded text-xs">Med</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td class="px-4 py-3 font-medium">HRD</td>
+                                            <td class="px-4 py-3 text-center"><span class="px-2 py-1 bg-green-100 text-green-800 rounded text-xs">Low</span></td>
+                                            <td class="px-4 py-3 text-center"><span class="px-2 py-1 bg-green-100 text-green-800 rounded text-xs">Low</span></td>
+                                            <td class="px-4 py-3 text-center"><span class="px-2 py-1 bg-green-100 text-green-800 rounded text-xs">Low</span></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-slate-800 mb-3">Change Definition Canvas</h3>
+                            <div class="space-y-3">
+                                <div class="p-3 bg-slate-50 rounded border border-slate-100">
+                                    <span class="text-xs font-bold text-slate-400 uppercase">Current State</span>
+                                    <p class="text-sm text-slate-700">Proses manual, data terfragmentasi, reporting bulanan lambat.</p>
+                                </div>
+                                <div class="flex justify-center text-teal-600 font-bold text-lg">↓</div>
+                                <div class="p-3 bg-teal-50 rounded border border-teal-100">
+                                    <span class="text-xs font-bold text-teal-600 uppercase">Future State</span>
+                                    <p class="text-sm text-teal-800">ERP Terintegrasi, Real-time dashboard, Proses otomatis.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- READINESS MODULE -->
+                <div id="mod-readiness" class="module-content hidden">
+                    <h3 class="text-xl font-bold text-slate-800 mb-3">Readiness Heatmap (ADKAR)</h3>
+                    <p class="text-sm text-slate-600 mb-6">
+                        Peta risiko real-time berdasarkan hasil survei pulse check. Memungkinkan intervensi bedah laser pada area yang membutuhkan.
+                    </p>
+                    
+                    <!-- CSS Grid Heatmap -->
+                    <div class="grid grid-cols-6 gap-2 text-center text-sm mb-4">
+                        <div class="font-bold text-left text-slate-500">Unit</div>
+                        <div class="font-bold text-slate-500">Awareness</div>
+                        <div class="font-bold text-slate-500">Desire</div>
+                        <div class="font-bold text-slate-500">Knowledge</div>
+                        <div class="font-bold text-slate-500">Ability</div>
+                        <div class="font-bold text-slate-500">Reinf.</div>
+
+                        <!-- Row 1 -->
+                        <div class="text-left font-medium">Head Office</div>
+                        <div class="bg-green-500 text-white rounded py-1 matrix-cell" title="Score: 4.5">4.5</div>
+                        <div class="bg-green-400 text-white rounded py-1 matrix-cell" title="Score: 4.2">4.2</div>
+                        <div class="bg-green-500 text-white rounded py-1 matrix-cell" title="Score: 4.6">4.6</div>
+                        <div class="bg-green-400 text-white rounded py-1 matrix-cell" title="Score: 4.1">4.1</div>
+                        <div class="bg-yellow-400 text-white rounded py-1 matrix-cell" title="Score: 3.2">3.2</div>
+
+                        <!-- Row 2 -->
+                        <div class="text-left font-medium">Gudang SBY</div>
+                        <div class="bg-green-500 text-white rounded py-1 matrix-cell" title="Score: 4.5">4.5</div>
+                        <div class="bg-yellow-400 text-white rounded py-1 matrix-cell" title="Score: 3.0">3.0</div>
+                        <div class="bg-red-500 text-white rounded py-1 matrix-cell" title="Score: 1.8">1.8</div>
+                        <div class="bg-red-500 text-white rounded py-1 matrix-cell" title="Score: 1.5">1.5</div>
+                        <div class="bg-red-500 text-white rounded py-1 matrix-cell" title="Score: 1.2">1.2</div>
+
+                        <!-- Row 3 -->
+                        <div class="text-left font-medium">Sales JKT</div>
+                        <div class="bg-green-500 text-white rounded py-1 matrix-cell" title="Score: 4.8">4.8</div>
+                        <div class="bg-red-500 text-white rounded py-1 matrix-cell" title="Score: 2.1">2.1</div>
+                        <div class="bg-green-400 text-white rounded py-1 matrix-cell" title="Score: 4.0">4.0</div>
+                        <div class="bg-green-400 text-white rounded py-1 matrix-cell" title="Score: 3.9">3.9</div>
+                        <div class="bg-yellow-400 text-white rounded py-1 matrix-cell" title="Score: 3.0">3.0</div>
+                    </div>
+                    <div class="text-xs text-slate-400 italic">*Data disimulasikan. Merah menunjukkan Barrier Point (titik hambatan).</div>
+                </div>
+
+                <!-- RESISTANCE MODULE -->
+                <div id="mod-resistance" class="module-content hidden">
+                    <div class="flex justify-between items-start mb-6">
+                        <div>
+                            <h3 class="text-xl font-bold text-slate-800">Resistance Log & Root Cause</h3>
+                            <p class="text-sm text-slate-600">Pelacakan tiket resistensi dan analisis 5 Whys.</p>
+                        </div>
+                        <button class="px-3 py-1 bg-teal-600 text-white text-sm rounded shadow hover:bg-teal-700">+ Tiket Baru</button>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <!-- Ticket Item -->
+                        <div class="border border-slate-200 rounded-lg p-4 bg-white hover:border-teal-300 transition">
+                            <div class="flex justify-between mb-2">
+                                <span class="bg-red-100 text-red-800 text-xs px-2 py-0.5 rounded font-bold">High Priority</span>
+                                <span class="text-slate-400 text-xs">#RES-2024-001</span>
+                            </div>
+                            <h4 class="font-bold text-slate-800">Tim Sales menolak input CRM baru</h4>
+                            <p class="text-sm text-slate-600 mt-1 mb-3">User merasa sistem baru memperlambat proses closing deal.</p>
+                            
+                            <div class="bg-slate-50 p-3 rounded text-sm">
+                                <p class="font-semibold text-slate-700 text-xs uppercase mb-1">Root Cause (5 Whys Analysis):</p>
+                                <ol class="list-decimal list-inside text-slate-600 space-y-1 ml-2">
+                                    <li>Kenapa menolak? -> Merasa lambat.</li>
+                                    <li>Kenapa lambat? -> Harus isi 15 field wajib.</li>
+                                    <li>Kenapa 15 field? -> Requirement dari tim Data Pusat.</li>
+                                    <li>Kenapa dibutuhkan sekarang? -> Untuk report analitik Q4.</li>
+                                    <li><strong>Akar Masalah:</strong> Kurangnya pemahaman Sales tentang value report Q4 bagi bonus mereka sendiri.</li>
+                                </ol>
+                            </div>
+                            <div class="mt-3 flex gap-2">
+                                <button class="text-xs bg-teal-50 text-teal-700 px-2 py-1 rounded border border-teal-200 hover:bg-teal-100">Assign Intervention</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: USER JOURNEY (Interactive Narrative) -->
+        <section id="section-journey" class="py-16 border-t border-slate-200 hidden-section">
+            <div class="mb-10">
+                <h2 class="text-3xl font-bold text-slate-900 mb-4">User Journey: Change Manager</h2>
+                <p class="text-slate-600 max-w-3xl">
+                    Ikuti perjalanan <strong>Budi (Change Manager)</strong> dalam mengelola implementasi ERP di sebuah BUMN Manufaktur menggunakan Helix Change Hub.
+                </p>
+            </div>
+
+            <!-- Stepper Navigation -->
+            <div class="flex overflow-x-auto pb-4 gap-4 mb-8" id="journey-stepper">
+                <button onclick="setJourneyStep(0)" class="journey-step flex-shrink-0 px-4 py-2 rounded-full border text-sm font-bold transition step-active">1. Assessment</button>
+                <button onclick="setJourneyStep(1)" class="journey-step flex-shrink-0 px-4 py-2 rounded-full border text-sm font-bold transition step-inactive">2. Strategy</button>
+                <button onclick="setJourneyStep(2)" class="journey-step flex-shrink-0 px-4 py-2 rounded-full border text-sm font-bold transition step-inactive">3. Execution</button>
+                <button onclick="setJourneyStep(3)" class="journey-step flex-shrink-0 px-4 py-2 rounded-full border text-sm font-bold transition step-inactive">4. Monitoring</button>
+                <button onclick="setJourneyStep(4)" class="journey-step flex-shrink-0 px-4 py-2 rounded-full border text-sm font-bold transition step-inactive">5. Intervention</button>
+            </div>
+
+            <!-- Journey Content -->
+            <div class="grid md:grid-cols-2 gap-12 items-center">
+                <div id="journey-text" class="space-y-4">
+                    <!-- Dynamic Text will be injected here -->
+                    <h3 class="text-2xl font-bold text-slate-800">Minggu 1: Assessment Awal</h3>
+                    <p class="text-lg text-slate-600">
+                        Budi login ke Helix. Ia menarik data struktur organisasi dari HRIS (SAP). Menggunakan fitur <strong>Impact Assessment</strong>, ia menandai Departemen Logistik sebagai area dengan dampak "High Impact" karena perubahan proses kerja yang signifikan.
+                    </p>
+                    <div class="p-4 bg-yellow-50 border-l-4 border-yellow-400 text-yellow-800 text-sm">
+                        <strong>Insight:</strong> Tanpa data ini, Budi mungkin akan menganggap semua departemen sama dan menyebarkan resource terlalu tipis.
+                    </div>
+                </div>
+                
+                <div class="bg-slate-900 rounded-xl shadow-2xl p-2 border border-slate-700 transform rotate-1 hover:rotate-0 transition duration-500">
+                    <!-- Mock UI Container -->
+                    <div class="bg-white rounded-lg overflow-hidden h-64 md:h-80 flex flex-col items-center justify-center relative" id="journey-visual">
+                         <!-- Visuals injected via JS -->
+                         <div class="text-center">
+                             <div class="text-6xl mb-4">🏗️</div>
+                             <div class="text-slate-400 font-mono">Importing Org Structure...</div>
+                             <div class="w-48 h-2 bg-slate-200 rounded mt-2 mx-auto"><div class="w-2/3 h-full bg-teal-500 rounded"></div></div>
+                         </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 5: EXECUTIVE DASHBOARD (KPIs) -->
+        <section id="section-dashboard" class="py-16 border-t border-slate-200 hidden-section">
+            <div class="flex justify-between items-end mb-10">
+                <div>
+                    <h2 class="text-3xl font-bold text-slate-900 mb-4">Executive Dashboard</h2>
+                    <p class="text-slate-600">
+                        Visibilitas real-time untuk Steering Committee. Memantau kesehatan adopsi dan risiko manusia.
+                    </p>
+                </div>
+                <div class="hidden md:block text-right">
+                    <div class="text-sm text-slate-500">Project Health Index</div>
+                    <div class="text-3xl font-bold text-green-600">78/100</div>
+                </div>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- KPI 1: Readiness Score -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                    <h4 class="text-sm font-bold text-slate-500 uppercase mb-4">Change Readiness Score (CRS)</h4>
+                    <div class="chart-container" style="height: 200px;">
+                        <canvas id="kpiReadinessChart"></canvas>
+                    </div>
+                    <div class="text-center mt-2 text-sm text-slate-600">Rata-rata 3.8/5.0</div>
+                </div>
+
+                <!-- KPI 2: Adoption Curve -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                    <h4 class="text-sm font-bold text-slate-500 uppercase mb-4">Adoption Rate vs Target</h4>
+                    <div class="chart-container" style="height: 200px;">
+                        <canvas id="kpiAdoptionChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- KPI 3: People Risk -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                    <h4 class="text-sm font-bold text-slate-500 uppercase mb-4">People-Side Risk Profile</h4>
+                    <div class="space-y-4 mt-4">
+                        <div>
+                            <div class="flex justify-between text-xs mb-1">
+                                <span>Resistance Level</span>
+                                <span class="text-red-600 font-bold">High (Logistik)</span>
+                            </div>
+                            <div class="w-full bg-slate-100 rounded-full h-2">
+                                <div class="bg-red-500 h-2 rounded-full" style="width: 75%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs mb-1">
+                                <span>Training Completion</span>
+                                <span class="text-yellow-600 font-bold">45% (Delayed)</span>
+                            </div>
+                            <div class="w-full bg-slate-100 rounded-full h-2">
+                                <div class="bg-yellow-400 h-2 rounded-full" style="width: 45%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs mb-1">
+                                <span>Sponsor Activity</span>
+                                <span class="text-green-600 font-bold">90% (Active)</span>
+                            </div>
+                            <div class="w-full bg-slate-100 rounded-full h-2">
+                                <div class="bg-green-500 h-2 rounded-full" style="width: 90%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 6: ROADMAP & TECH -->
+        <section class="py-16 bg-slate-900 text-slate-300 rounded-t-3xl mt-12">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid md:grid-cols-2 gap-12">
+                    <div>
+                        <h2 class="text-2xl font-bold text-white mb-6">Roadmap Pengembangan</h2>
+                        <div class="space-y-8 border-l-2 border-slate-700 pl-6 relative">
+                            <!-- Phase 1 -->
+                            <div class="relative">
+                                <span class="absolute -left-[31px] top-1 w-4 h-4 rounded-full bg-teal-500 border-2 border-slate-900"></span>
+                                <h4 class="text-white font-bold">Fase 1: The Foundation (Bulan 1-3)</h4>
+                                <p class="text-sm mt-1 text-slate-400">User Mgmt, Stakeholder Grid, Impact Assessment, Basic Dashboard.</p>
+                            </div>
+                            <!-- Phase 2 -->
+                            <div class="relative">
+                                <span class="absolute -left-[31px] top-1 w-4 h-4 rounded-full bg-slate-600 border-2 border-slate-900"></span>
+                                <h4 class="text-white font-bold">Fase 2: Engagement (Bulan 4-6)</h4>
+                                <p class="text-sm mt-1 text-slate-400">Communication Module, ADKAR Survey Engine, Heatmap v1.</p>
+                            </div>
+                            <!-- Phase 3 -->
+                            <div class="relative">
+                                <span class="absolute -left-[31px] top-1 w-4 h-4 rounded-full bg-slate-600 border-2 border-slate-900"></span>
+                                <h4 class="text-white font-bold">Fase 3: Intelligence (Bulan 7-9)</h4>
+                                <p class="text-sm mt-1 text-slate-400">Full API Integration (HRIS/ERP), Predictive Risk, Mobile App.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-bold text-white mb-6">Technology Stack</h2>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="p-4 bg-slate-800 rounded border border-slate-700">
+                                <div class="text-teal-400 text-xs font-bold uppercase mb-1">Frontend</div>
+                                <div class="text-white font-semibold">React.js + TS</div>
+                                <div class="text-xs text-slate-500">Ant Design / MUI</div>
+                            </div>
+                            <div class="p-4 bg-slate-800 rounded border border-slate-700">
+                                <div class="text-teal-400 text-xs font-bold uppercase mb-1">Backend</div>
+                                <div class="text-white font-semibold">Java Spring Boot</div>
+                                <div class="text-xs text-slate-500">Enterprise Standard</div>
+                            </div>
+                            <div class="p-4 bg-slate-800 rounded border border-slate-700">
+                                <div class="text-teal-400 text-xs font-bold uppercase mb-1">Database</div>
+                                <div class="text-white font-semibold">PostgreSQL</div>
+                                <div class="text-xs text-slate-500">Reliable & Open Source</div>
+                            </div>
+                            <div class="p-4 bg-slate-800 rounded border border-slate-700">
+                                <div class="text-teal-400 text-xs font-bold uppercase mb-1">Infra</div>
+                                <div class="text-white font-semibold">Kubernetes</div>
+                                <div class="text-xs text-slate-500">Private Cloud Ready</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-12 pt-8 border-t border-slate-800 text-center text-sm text-slate-500">
+                    &copy; 2024 Helix Change Hub Design Blueprint. All concepts based on "Change Management Consultant" prompt.
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // --- DATA STORAGE & STATE ---
+        const appData = {
+            stakeholders: [
+                { x: 1, y: 5, name: "Staff Admin", role: "End User", status: "Neutral" },
+                { x: 4, y: 5, name: "Tim IT Support", role: "Enabler", status: "Support" },
+                { x: 2, y: 8, name: "GM Logistik", role: "Decision Maker", status: "Resistant" }, // High Power, Low Interest
+                { x: 5, y: 9, name: "Direktur Ops", role: "Sponsor", status: "Support" },
+                { x: 5, y: 2, name: "HR Manager", role: "Influencer", status: "Support" },
+                { x: 1, y: 2, name: "Vendor Lama", role: "External", status: "Resistant" }
+            ],
+            archDetails: {
+                presentation: { title: "1. Presentation Layer", content: "Menggunakan <strong>React.js</strong> dengan TypeScript untuk Dashboard web yang responsif. Untuk mobile, menggunakan React Native untuk akses cepat ke fitur survei dan approval." },
+                gateway: { title: "2. API Gateway", content: "Gerbang utama keamanan sistem. Mengelola autentikasi (SSO), rate limiting untuk mencegah overload, dan routing request ke service yang tepat." },
+                app: { title: "3. Application Layer", content: "Otak dari sistem. <strong>Core Change Engine</strong> menangani logika strategi. <strong>Survey Engine</strong> memproses algoritma skor ADKAR. <strong>Notification Service</strong> mengelola push notif dan WA API." },
+                data: { title: "4. Data Layer", content: "<strong>PostgreSQL</strong> digunakan untuk data transaksional yang butuh integritas tinggi. <strong>ClickHouse/BigQuery</strong> digunakan untuk analitik berat seperti heatmap historis." },
+                integration: { title: "5. Integration Layer", content: "Menggunakan pola ESB/Middleware untuk konektor ke sistem eksternal: <strong>HRIS (SAP/Workday)</strong> untuk data karyawan, <strong>LMS</strong> untuk training, dan <strong>Jira</strong> untuk milestone." }
+            },
+            journeySteps: [
+                {
+                    title: "Minggu 1: Assessment",
+                    text: "Budi login ke Helix. Ia menarik data struktur organisasi dari HRIS. Ia menggunakan fitur <strong>Impact Assessment</strong> untuk menandai Departemen Logistik sebagai 'High Impact'.",
+                    insight: "Insight: Identifikasi awal mencegah alokasi sumber daya yang salah.",
+                    visualHTML: `<div class="text-center"><div class="text-6xl mb-4">🏗️</div><div class="text-slate-400 font-mono">Importing Org Structure...</div><div class="w-48 h-2 bg-slate-200 rounded mt-2 mx-auto"><div class="w-2/3 h-full bg-teal-500 rounded"></div></div></div>`
+                },
+                {
+                    title: "Minggu 2: Strategy",
+                    text: "Budi melihat <strong>Stakeholder Grid</strong>. GM Logistik ada di kuadran 'High Power, Low Interest' (Resisten). Budi membuat 'Engagement Plan' di aplikasi: meminta Direktur Ops (Sponsor) mengajak makan siang GM Logistik.",
+                    insight: "Action: Mengubah resistensi menjadi dukungan melalui sponsor.",
+                    visualHTML: `<div class="p-4 bg-white shadow rounded border border-slate-200 w-3/4 mx-auto"><div class="flex items-center gap-3 mb-2"><div class="w-8 h-8 rounded-full bg-red-100 flex items-center justify-center">👤</div><div><div class="font-bold text-sm">GM Logistik</div><div class="text-xs text-red-500">Resistant High Power</div></div></div><div class="text-xs bg-blue-50 text-blue-800 p-2 rounded">Plan: Lunch with Director Ops</div></div>`
+                },
+                {
+                    title: "Bulan 1: Execution",
+                    text: "Budi menjadwalkan Townhall via <strong>Comms Module</strong>. Setelah acara, notifikasi 'Pulse Survey' (3 pertanyaan) muncul di HP karyawan via aplikasi Helix Mobile.",
+                    insight: "Metric: Mengukur efektivitas komunikasi secara instan.",
+                    visualHTML: `<div class="w-40 mx-auto bg-slate-800 rounded-xl p-2 border-4 border-slate-600"><div class="bg-white h-full rounded p-2 text-center"><div class="text-[10px] text-slate-500 mb-2">Pulse Check</div><div class="text-xs font-bold mb-2">Pahamkah Anda dengan visi ERP baru?</div><div class="flex justify-center gap-1"><span class="w-4 h-4 bg-green-200 rounded-full block"></span><span class="w-4 h-4 bg-yellow-200 rounded-full block"></span><span class="w-4 h-4 bg-red-200 rounded-full block"></span></div></div></div>`
+                },
+                {
+                    title: "Bulan 2: Monitoring",
+                    text: "Dashboard <strong>Readiness Heatmap</strong> menyala MERAH di area 'Gudang Surabaya'. Drill-down menunjukkan skor elemen 'Ability' (Kemampuan) sangat rendah.",
+                    insight: "Alert: Deteksi dini masalah sebelum Go-Live.",
+                    visualHTML: `<div class="grid grid-cols-2 gap-2 w-3/4 mx-auto"><div class="bg-green-500 h-12 rounded opacity-50"></div><div class="bg-green-500 h-12 rounded opacity-50"></div><div class="bg-red-600 h-12 rounded animate-pulse flex items-center justify-center text-white font-bold text-xs">SBY: ALERT</div><div class="bg-green-500 h-12 rounded opacity-50"></div></div>`
+                },
+                {
+                    title: "Intervention & Resolution",
+                    text: "Budi mengecek <strong>Training Module</strong>, ternyata tim Gudang belum ikut pelatihan. Ia mengeskalasi isu ke PM. Pelatihan tambahan diadakan. Heatmap berubah Hijau. Organisasi siap Go-Live!",
+                    insight: "Result: Transformasi sukses berbasis data.",
+                    visualHTML: `<div class="text-center"><div class="text-6xl mb-2">🚀</div><div class="font-bold text-green-600 text-xl">GO-LIVE READY</div><div class="text-slate-400 text-sm">All Systems Green</div></div>`
+                }
+            ]
+        };
+
+        // --- CHART.JS CONFIG ---
+        let stakeholderChartInstance = null;
+        let kpiReadinessChartInstance = null;
+        let kpiAdoptionChartInstance = null;
+
+        function initCharts() {
+            // 1. Stakeholder Scatter Plot
+            const ctxSt = document.getElementById('stakeholderChart').getContext('2d');
+            stakeholderChartInstance = new Chart(ctxSt, {
+                type: 'scatter',
+                data: {
+                    datasets: [{
+                        label: 'Stakeholders',
+                        data: appData.stakeholders,
+                        backgroundColor: (ctx) => {
+                            const val = ctx.raw;
+                            if (!val) return '#94a3b8';
+                            if (val.status === 'Resistant') return '#ef4444'; // Red
+                            if (val.status === 'Support') return '#10b981'; // Green
+                            return '#facc15'; // Yellow
+                        },
+                        pointRadius: 8,
+                        pointHoverRadius: 12
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            title: { display: true, text: 'Interest (Kepentingan)' },
+                            min: 0, max: 6,
+                            grid: { color: '#e2e8f0' }
+                        },
+                        y: {
+                            title: { display: true, text: 'Power (Pengaruh)' },
+                            min: 0, max: 10,
+                            grid: { color: '#e2e8f0' }
+                        }
+                    },
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `${context.raw.name} (${context.raw.role})`;
+                                }
+                            }
+                        },
+                        legend: { display: false }
+                    }
+                }
+            });
+
+            // 2. KPI Readiness (Doughnut)
+            const ctxReadiness = document.getElementById('kpiReadinessChart').getContext('2d');
+            kpiReadinessChartInstance = new Chart(ctxReadiness, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Ready', 'At Risk', 'Not Ready'],
+                    datasets: [{
+                        data: [65, 25, 10],
+                        backgroundColor: ['#10b981', '#facc15', '#ef4444'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'right' }
+                    }
+                }
+            });
+
+            // 3. KPI Adoption (Line)
+            const ctxAdoption = document.getElementById('kpiAdoptionChart').getContext('2d');
+            kpiAdoptionChartInstance = new Chart(ctxAdoption, {
+                type: 'line',
+                data: {
+                    labels: ['W1', 'W2', 'W3', 'W4', 'W5'],
+                    datasets: [
+                        {
+                            label: 'Target',
+                            data: [20, 40, 60, 80, 95],
+                            borderColor: '#cbd5e1',
+                            borderDash: [5, 5],
+                            tension: 0.4
+                        },
+                        {
+                            label: 'Actual',
+                            data: [18, 35, 55, 72, 78], // Slighly below target
+                            borderColor: '#0d9488',
+                            backgroundColor: 'rgba(13, 148, 136, 0.1)',
+                            fill: true,
+                            tension: 0.4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true, max: 100 }
+                    }
+                }
+            });
+        }
+
+        // --- INTERACTION FUNCTIONS ---
+
+        function scrollToSection(id) {
+            document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Navigation Highlight
+        const observerOptions = { root: null, rootMargin: '0px', threshold: 0.3 };
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    document.querySelectorAll('.nav-link').forEach(link => {
+                        link.classList.remove('active', 'text-teal-600', 'border-b-2', 'border-teal-600');
+                        link.classList.add('text-slate-500');
+                        if (link.dataset.target === entry.target.id) {
+                            link.classList.add('active', 'text-teal-600', 'border-b-2', 'border-teal-600');
+                            link.classList.remove('text-slate-500');
+                        }
+                    });
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('section').forEach(section => {
+            observer.observe(section);
+        });
+
+        // Architecture Interaction
+        function showArchDetail(key) {
+            const data = appData.archDetails[key];
+            const titleEl = document.getElementById('arch-title');
+            const contentEl = document.getElementById('arch-content');
+            
+            // Animation reset
+            titleEl.style.opacity = 0;
+            contentEl.style.opacity = 0;
+            
+            setTimeout(() => {
+                titleEl.textContent = data.title;
+                contentEl.innerHTML = `<p>${data.content}</p>`;
+                titleEl.style.opacity = 1;
+                contentEl.style.opacity = 1;
+            }, 200);
+        }
+
+        // Module Switching
+        function switchModule(modId) {
+            // Hide all content
+            document.querySelectorAll('.module-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.module-content').forEach(el => el.classList.remove('block'));
+            
+            // Show selected
+            document.getElementById(`mod-${modId}`).classList.remove('hidden');
+            document.getElementById(`mod-${modId}`).classList.add('block');
+
+            // Update Tab Styles
+            document.querySelectorAll('.module-tab').forEach(tab => {
+                tab.classList.remove('bg-teal-100', 'text-teal-800', 'font-medium');
+                tab.classList.add('text-slate-600', 'hover:bg-slate-100');
+            });
+            event.target.classList.add('bg-teal-100', 'text-teal-800', 'font-medium');
+            event.target.classList.remove('text-slate-600', 'hover:bg-slate-100');
+        }
+
+        // Journey Stepper
+        function setJourneyStep(index) {
+            const stepData = appData.journeySteps[index];
+            
+            // Update Text
+            const textContainer = document.getElementById('journey-text');
+            textContainer.innerHTML = `
+                <h3 class="text-2xl font-bold text-slate-800 animate-fade-in">${stepData.title}</h3>
+                <p class="text-lg text-slate-600 animate-fade-in">${stepData.text}</p>
+                <div class="p-4 bg-yellow-50 border-l-4 border-yellow-400 text-yellow-800 text-sm animate-fade-in">
+                    <strong>${stepData.insight.split(':')[0]}:</strong> ${stepData.insight.split(':')[1]}
+                </div>
+            `;
+
+            // Update Visual
+            document.getElementById('journey-visual').innerHTML = stepData.visualHTML;
+
+            // Update Stepper UI
+            const buttons = document.querySelectorAll('.journey-step');
+            buttons.forEach((btn, i) => {
+                if (i === index) {
+                    btn.classList.add('step-active');
+                    btn.classList.remove('step-inactive');
+                } else {
+                    btn.classList.remove('step-active');
+                    btn.classList.add('step-inactive');
+                }
+            });
+        }
+
+        // --- INITIALIZATION ---
+        window.addEventListener('load', () => {
+            initCharts();
+            
+            // Add fade-in animation to titles
+            const style = document.createElement('style');
+            style.innerHTML = `
+                @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+                .animate-fade-in { animation: fadeIn 0.5s ease-out forwards; }
+            `;
+            document.head.appendChild(style);
+        });
+
+    </script>
+</body>
+</html>
